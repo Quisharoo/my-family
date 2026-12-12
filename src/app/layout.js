@@ -15,7 +15,7 @@ const description =
   "Explore Quish households on a map of Ireland and follow linked families across censuses.";
 
 export const metadata = {
-  metadataBase: new URL("https://quish-family.vercel.app"),
+  metadataBase: new URL("https://quish-census.vercel.app"),
   title: {
     default: "Quish Family Explorer",
     template: "%s | Quish Family Explorer",
