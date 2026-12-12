@@ -11,6 +11,9 @@ const body = Work_Sans({
   variable: "--font-body",
 });
 
+const description =
+  "Explore Quish households on a map of Ireland and follow linked families across censuses.";
+
 export const metadata = {
   metadataBase: new URL("https://quish-family.vercel.app"),
   title: {
@@ -22,19 +25,16 @@ export const metadata = {
     shortcut: "/icon.svg",
     apple: "/icon.svg",
   },
-  description:
-    "A shareable family-tree style view of Quish households in the Irish census, starting with 1901 and 1911 and ready for 1926.",
+  description,
   openGraph: {
     title: "Quish Family Explorer",
-    description:
-      "A census-first, family-friendly explorer for Quish households across the Irish census.",
+    description,
     images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Quish Family Explorer",
-    description:
-      "A census-first, family-friendly explorer for Quish households across the Irish census.",
+    description,
     images: ["/opengraph-image"],
   },
 };

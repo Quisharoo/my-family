@@ -1,3 +1,8 @@
+export function mappedCensusYears({ lines, sightings }) {
+  const years = [...lines, ...sightings].flatMap((record) => record.censusYears);
+  return [...new Set(years)].sort((a, b) => a - b);
+}
+
 export function buildCountyOptions(entries) {
   const counties = [...new Set(entries.map((entry) => entry.county))].sort();
   return ["All", ...counties];

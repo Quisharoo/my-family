@@ -5,6 +5,7 @@ import path from "node:path";
 
 import {
   buildCountyOptions,
+  mappedCensusYears,
   buildEvidenceOptions,
   formatLineDisplay,
   filterEntriesByEvidence,
@@ -122,4 +123,12 @@ test("formatLineDisplay keeps named family lines and cleans generic place labels
       meta: "Rodus, Co. Tipperary",
     }
   );
+});
+
+test("map years include censuses represented only by a single household", () => {
+  const data = {
+    lines: [{ censusYears: [1911, 1901] }, { censusYears: [1911] }],
+    sightings: [{ censusYears: [1926] }],
+  };
+  assert.deepEqual(mappedCensusYears(data), [1901, 1911, 1926]);
 });

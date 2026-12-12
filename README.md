@@ -1,25 +1,21 @@
 # Quish Family Explorer
 
-Deployable census explorer for the `Quish` surname, built to share with family.
+The map shows Quish households recorded in the 1901, 1911 and 1926 Irish censuses. A lighter marker means we found a household in one census. A linked line means we have evidence of continuity across years.
 
-## Data files
+## Check the evidence
 
-- `quish-census.json`: exact `Quish` census hits
-- `quishe-census.json`: close `Quishe` variant hits
-- `quish-households.json`: grouped households derived from raw rows
-- `quish-continuities.json`: strongest household continuities across census years
+Run `npm test` from the repository root with Node.js. The tests use the files in this checkout and run without starting Next.js. For the distinction between linked lines and isolated sightings, run just the map tests.
 
-## App
+```sh
+node --test test/build-map-payload.test.mjs test/family-line-utils.test.mjs
+```
 
-- `src/app`: Next.js routes, metadata, and icons
-- `src/components/family-explorer.js`: tree-first client UI
-- `src/data/quish-viz-data.json`: generated app-ready dataset
-- `scripts/build-viz-data.mjs`: year-agnostic data builder
+`npm run data:build` rebuilds the analysis and both views from the census data. The [map builder](scripts/build-map-data.mjs) combines the analysis with townland coordinates and reports any missing locations. The [map](src/app/page.js) and its [share image](src/app/opengraph-image.js) read the same generated file, `src/data/quish-map-data.json`.
 
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -43,11 +39,3 @@ npm run start
 - Household trees show only relationships written on the census form.
 - Cross-year links are continuity evidence, not proof of wider kinship.
 - Cross-household cousin, aunt, or first-cousin claims still need outside records.
-
-## 1926
-
-The app and build pipeline are year-agnostic. When the `1926` census is public:
-
-1. Fetch the `1926` surname results.
-2. Add them to the same household pipeline.
-3. Rebuild `src/data/quish-viz-data.json`.

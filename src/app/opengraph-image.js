@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import mapData from "@/data/quish-map-data.json";
+import { mappedCensusYears } from "@/lib/family-line-utils.mjs";
 
 export const alt = "Quish Family Explorer";
 export const size = {
@@ -9,6 +11,7 @@ export const size = {
 export const contentType = "image/png";
 
 export default function Image() {
+  const years = mappedCensusYears(mapData);
   return new ImageResponse(
     (
       <div
@@ -50,7 +53,7 @@ export default function Image() {
                 color: "#5f6d76",
               }}
             >
-              1901, 1911, and 1926-ready
+              {years.join(" · ")}
             </div>
             <div
               style={{
@@ -74,7 +77,7 @@ export default function Image() {
                 maxWidth: "90%",
               }}
             >
-              A shareable census-first family tree for Quish households in Ireland.
+              Where Quish households appear in the Irish census.
             </div>
           </div>
 
@@ -87,9 +90,9 @@ export default function Image() {
             }}
           >
             {[
-              ["Exact records", "163"],
-              ["Households", "41"],
-              ["Connected clusters", "13"],
+              ["Linked family lines", mapData.lineCount],
+              ["Isolated sightings", mapData.sightingCount],
+              ["Censuses", years.length],
             ].map(([label, value]) => (
               <div
                 key={label}
