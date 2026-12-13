@@ -206,22 +206,39 @@ export function groupHouseholdObservations(observations) {
   return [...households.values()];
 }
 
-function placeKey(household) {
-  return [household.county, household.ded, household.townland]
-    .filter(Boolean)
-    .join("::");
-}
-
-function observationPlaceScope(observation) {
-  return [observation.county, observation.ded, observation.townland]
-    .filter(Boolean)
-    .join("::");
+// Households and observations share county/ded/townland fields.
+function placeKey(record) {
+  return [record.county, record.ded, record.townland].filter(Boolean).join("::");
 }
 
 function adjacentExpectedDelta(fromYear, toYear) {
   if (fromYear === 1901 && toYear === 1911) return 10;
   if (fromYear === 1911 && toYear === 1926) return 15;
   return null;
+}
+
+const PERSON_MATCH_REASONS = ["same_place", "same_name", "plausible_age_progression"];
+
+// The one rule for "these two observations are the same person in adjacent
+// censuses": same place, same normalised name, plausible age progression.
+// Person links and family-line assembly both call it.
+export function matchPersonAcrossCensus(fromObservation, toObservation, expectedDelta) {
+  if (fromObservation.normalizedName !== toObservation.normalizedName) return null;
+  if (placeKey(fromObservation) !== placeKey(toObservation)) {
+    return null;
+  }
+  const ageProgression = scoreAgeProgression(
+    fromObservation.age,
+    toObservation.age,
+    expectedDelta
+  );
+  if (!ageProgression.ok) return null;
+  const preferred = ageProgression.band === "preferred";
+  return {
+    score: preferred ? 3 : 2,
+    confidence: preferred ? "strong" : "likely",
+    reasons: [...PERSON_MATCH_REASONS],
+  };
 }
 
 export function buildPersonLinks(observations) {
@@ -236,25 +253,16 @@ export function buildPersonLinks(observations) {
         toObservation.censusYear
       );
       if (!expectedDelta) continue;
-      if (fromObservation.normalizedName !== toObservation.normalizedName) continue;
-      if (observationPlaceScope(fromObservation) !== observationPlaceScope(toObservation)) {
-        continue;
-      }
-
-      const ageProgression = scoreAgeProgression(
-        fromObservation.age,
-        toObservation.age,
-        expectedDelta
-      );
-      if (!ageProgression.ok) continue;
+      const match = matchPersonAcrossCensus(fromObservation, toObservation, expectedDelta);
+      if (!match) continue;
 
       links.push({
         id: `person-link::${fromObservation.id}::${toObservation.id}`,
         fromObservationId: fromObservation.id,
         toObservationId: toObservation.id,
-        score: ageProgression.band === "preferred" ? 3 : 2,
-        confidence: ageProgression.band === "preferred" ? "strong" : "likely",
-        reasons: ["same_place", "same_name", "plausible_age_progression"],
+        score: match.score,
+        confidence: match.confidence,
+        reasons: match.reasons,
         blockingReasons: [],
         reviewStatus: "accepted",
       });
@@ -273,17 +281,17 @@ function bestAdjacentHousehold(household, candidates, expectedDelta) {
 
   for (const candidate of sameTownland) {
     for (const member of household.members) {
-      const match = candidate.members.find(
-        (other) => other.normalizedName === member.normalizedName
+      const other = candidate.members.find(
+        (candidateMember) => candidateMember.normalizedName === member.normalizedName
       );
+      if (!other) continue;
+      const match = matchPersonAcrossCensus(member, other, expectedDelta);
       if (!match) continue;
-      const ageProgression = scoreAgeProgression(member.age, match.age, expectedDelta);
-      if (!ageProgression.ok) continue;
       return {
         targetHouseholdId: candidate.id,
-        matchedMemberIds: [member.id, match.id],
-        confidence: ageProgression.band === "preferred" ? "strong" : "likely",
-        reasons: ["same_place", "same_name", "plausible_age_progression"],
+        matchedMemberIds: [member.id, other.id],
+        confidence: match.confidence,
+        reasons: match.reasons,
       };
     }
   }

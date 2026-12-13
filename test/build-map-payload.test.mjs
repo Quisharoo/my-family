@@ -114,9 +114,56 @@ test("buildMapPayload produces the nationwide counts from the current analysis d
 
   assert.equal(payload.lineCount, 13);
   assert.equal(payload.sightingCount, 30);
-  assert.equal(payload.missingCoordinateCount, 0);
   assert.equal(payload.lines.some((line) => line.county === "Tipperary"), true);
   assert.equal(payload.lines.some((line) => line.county === "Dublin"), true);
   assert.equal(payload.sightings.some((line) => line.county === "Cork"), true);
   assert.equal(payload.sightings.some((line) => line.county === "Wexford"), true);
+});
+
+test("buildMapPayload fails and names every map entry without a coordinate", () => {
+  const householdsPayload = {
+    households: [
+      {
+        id: "1926::Cork::Cobh Rural::Donegal::::244945",
+        censusYear: 1926,
+        county: "Cork",
+        ded: "Cobh Rural",
+        townland: "Donegal",
+        members: [{ id: "3", firstName: "John", relation: "Head" }],
+      },
+    ],
+  };
+  const familyLinesPayload = {
+    familyLines: [
+      {
+        id: "line::cork",
+        householdIds: ["1926::Cork::Cobh Rural::Donegal::::244945"],
+        censusYears: [1926],
+        milestones: { firstFreeStateCensus: true },
+        label: "John Quish line",
+        placeLabel: "Cork | Cobh Rural | Donegal",
+      },
+    ],
+  };
+
+  assert.throws(
+    () =>
+      buildMapPayload({
+        familyLinesPayload,
+        householdsPayload,
+        coordsPayload: { coordinates: [] },
+      }),
+    /Missing townland coordinates for 1 map entries[\s\S]*Cork \| Cobh Rural \| Donegal \(sighting, line::cork\)/
+  );
+});
+
+test("buildMapPayload output has no build timestamp, so rebuilding the same data changes nothing", () => {
+  const payload = buildMapPayload({
+    familyLinesPayload: readJson("data/analysis/quish-family-lines.json"),
+    householdsPayload: readJson("data/analysis/quish-households.json"),
+    coordsPayload: readJson("scripts/data/townland-coordinates.json"),
+  });
+
+  assert.equal("generatedAt" in payload, false);
+  assert.deepEqual(payload, readJson("src/data/quish-map-data.json"));
 });

@@ -7,6 +7,7 @@ import {
   buildResearchSummary,
   buildTakeaways,
   buildPersonLinks,
+  matchPersonAcrossCensus,
   buildNarrativeClaims,
   createCensusEditions,
   groupHouseholdObservations,
@@ -291,5 +292,35 @@ test("buildTakeaways separates established findings from open questions", () => 
   assert.equal(
     takeaways.established.some((item) => item.evidenceRefs.includes("h1")),
     true
+  );
+});
+
+test("matchPersonAcrossCensus is the one same-person rule: same place, same name, plausible age", () => {
+  const person = (overrides) => ({
+    normalizedName: "martin",
+    county: "Limerick",
+    ded: "Duntryleague",
+    townland: "Duntryleague",
+    age: 38,
+    ...overrides,
+  });
+
+  assert.deepEqual(matchPersonAcrossCensus(person({}), person({ age: 48 }), 10), {
+    score: 3,
+    confidence: "strong",
+    reasons: ["same_place", "same_name", "plausible_age_progression"],
+  });
+  assert.equal(
+    matchPersonAcrossCensus(person({}), person({ age: 50 }), 10).confidence,
+    "likely"
+  );
+  assert.equal(matchPersonAcrossCensus(person({}), person({ age: 60 }), 10), null);
+  assert.equal(
+    matchPersonAcrossCensus(person({}), person({ age: 48, normalizedName: "denis" }), 10),
+    null
+  );
+  assert.equal(
+    matchPersonAcrossCensus(person({}), person({ age: 48, townland: "Lackelly East" }), 10),
+    null
   );
 });

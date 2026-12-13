@@ -22,20 +22,9 @@ const payload = buildMapPayload({
   coordsPayload: coordsFile,
 });
 
-if (payload.missingCoordinates.length) {
-  for (const entry of payload.missingCoordinates) {
-    console.warn(
-      `[build-map-data] missing coordinate for ${entry.placeLabel} (${entry.evidenceTier})`
-    );
-  }
-}
-
 fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 fs.writeFileSync(outputPath, `${JSON.stringify(payload, null, 2)}\n`);
 
 console.log(
-  `Wrote ${payload.lineCount} family lines and ${payload.sightingCount} sightings to ${path.relative(repoRoot, outputPath)}` +
-    (payload.missingCoordinateCount
-      ? ` (${payload.missingCoordinateCount} missing coordinates)`
-      : "")
+  `Wrote ${payload.lineCount} family lines and ${payload.sightingCount} sightings to ${path.relative(repoRoot, outputPath)}`
 );
