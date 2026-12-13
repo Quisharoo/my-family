@@ -22,9 +22,9 @@ On the map, a lighter marker is a household found in one census only. A family l
 The census records in the repo are the only input. `npm run data:build` turns them into everything the site shows:
 
 1. [build-story-substrate.mjs](scripts/build-story-substrate.mjs) normalises the 1901, 1911 and 1926 records into households and links a household to one in the next census when they share a townland and a member with the same name has aged plausibly (about 10 years to 1911, 15 to 1926). The rules live in [quish-story-substrate.mjs](scripts/lib/quish-story-substrate.mjs).
-2. [build-map-data.mjs](scripts/build-map-data.mjs) joins those lines with hand-curated townland coordinates and warns about any missing location.
+2. [build-map-data.mjs](scripts/build-map-data.mjs) joins those lines with hand-curated townland coordinates and fails the build, listing each place, if any location is missing.
 
-The map and its [share image](src/app/opengraph-image.js) read the same generated file, `src/data/quish-map-data.json`, so they can't disagree.
+The outputs carry no build timestamp, so rebuilding unchanged records leaves the committed files unchanged. The map and its [share image](src/app/opengraph-image.js) read the same generated file, `src/data/quish-map-data.json`, so they can't disagree.
 
 The links are deliberately conservative:
 

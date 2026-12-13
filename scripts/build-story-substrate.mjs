@@ -136,7 +136,6 @@ function flattenFamilyLines(familyLines) {
 
 function buildManifest() {
   return {
-    generatedAt: new Date().toISOString(),
     outputs: [
       {
         path: "data/normalized/quish-observations.json",

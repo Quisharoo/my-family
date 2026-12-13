@@ -111,22 +111,23 @@ export function buildMapPayload({
     .map((entry) => ({ ...entry, evidenceTier: "sighting" }))
     .sort(compareEntries);
 
-  const missingCoordinates = [...lines, ...sightings]
-    .filter((entry) => !entry.coordinate)
-    .map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      placeLabel: entry.placeLabel,
-      evidenceTier: entry.evidenceTier,
-    }));
+  // A place with no coordinate would silently vanish from the map, so the
+  // build stops and names every one until scripts/data/townland-coordinates.json
+  // covers it.
+  const missingCoordinates = [...lines, ...sightings].filter((entry) => !entry.coordinate);
+  if (missingCoordinates.length) {
+    const list = missingCoordinates
+      .map((entry) => `  - ${entry.placeLabel} (${entry.evidenceTier}, ${entry.id})`)
+      .join("\n");
+    throw new Error(
+      `Missing townland coordinates for ${missingCoordinates.length} map entries; add them to scripts/data/townland-coordinates.json:\n${list}`
+    );
+  }
 
   return {
-    generatedAt: new Date().toISOString(),
-    lineCount: lines.filter((entry) => entry.coordinate).length,
-    sightingCount: sightings.filter((entry) => entry.coordinate).length,
-    missingCoordinateCount: missingCoordinates.length,
-    lines: lines.filter((entry) => entry.coordinate),
-    sightings: sightings.filter((entry) => entry.coordinate),
-    missingCoordinates,
+    lineCount: lines.length,
+    sightingCount: sightings.length,
+    lines,
+    sightings,
   };
 }

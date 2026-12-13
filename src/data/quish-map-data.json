@@ -1,8 +1,6 @@
 {
-  "generatedAt": "2026-04-19T08:18:45.134Z",
   "lineCount": 13,
   "sightingCount": 30,
-  "missingCoordinateCount": 0,
   "lines": [
     {
       "id": "family-line::1901::Dublin::Arran Quay::Aberdeen Street::6::1334125",
@@ -3469,6 +3467,5 @@
       ],
       "evidenceTier": "sighting"
     }
-  ],
-  "missingCoordinates": []
+  ]
 }
