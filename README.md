@@ -1,41 +1,45 @@
-# Quish Family Explorer
+# my family
 
-The map shows Quish households recorded in the 1901, 1911 and 1926 Irish censuses. A lighter marker means we found a household in one census. A linked line means we have evidence of continuity across years.
+A map of Quish households in the 1901, 1911 and 1926 Irish censuses that separates linked family lines from single sightings.
 
-## Check the evidence
+## use
 
-Run `npm test` from the repository root with Node.js. The tests use the files in this checkout and run without starting Next.js. For the distinction between linked lines and isolated sightings, run just the map tests.
+The live site is at [quish-census.vercel.app](https://quish-census.vercel.app). To run it yourself you need Node.js 20.9 or later.
 
 ```sh
-node --test test/build-map-payload.test.mjs test/family-line-utils.test.mjs
-```
-
-`npm run data:build` rebuilds the analysis and both views from the census data. The [map builder](scripts/build-map-data.mjs) combines the analysis with townland coordinates and reports any missing locations. The [map](src/app/page.js) and its [share image](src/app/opengraph-image.js) read the same generated file, `src/data/quish-map-data.json`.
-
-## Run locally
-
-```bash
 npm ci
-npm run dev
-```
-
-Open the local URL shown by Next.
-
-## Build for deploy
-
-```bash
-npm run build
+npm run dev      # rebuilds the data, then serves on the local URL Next prints
+npm run build    # production build
 npm run start
 ```
 
-## Deploy on Vercel
+On Vercel, import the repo with the Next.js preset. No environment variables are needed.
 
-- Import the `my-family` folder as a Vercel project.
-- Framework preset: `Next.js`
-- No environment variables are required for the current static dataset.
+On the map, a lighter marker is a household found in one census only. A family line marks households linked across census years.
 
-## Census interpretation rules
+## how it works
+
+The census records in the repo are the only input. `npm run data:build` turns them into everything the site shows:
+
+1. [build-story-substrate.mjs](scripts/build-story-substrate.mjs) normalises the 1901, 1911 and 1926 records into households and links a household to one in the next census when they share a townland and a member with the same name has aged plausibly (about 10 years to 1911, 15 to 1926). The rules live in [quish-story-substrate.mjs](scripts/lib/quish-story-substrate.mjs).
+2. [build-map-data.mjs](scripts/build-map-data.mjs) joins those lines with hand-curated townland coordinates and warns about any missing location.
+
+The map and its [share image](src/app/opengraph-image.js) read the same generated file, `src/data/quish-map-data.json`, so they can't disagree.
+
+The links are deliberately conservative:
 
 - Household trees show only relationships written on the census form.
-- Cross-year links are continuity evidence, not proof of wider kinship.
-- Cross-household cousin, aunt, or first-cousin claims still need outside records.
+- Cross-year links are evidence of continuity, not proof of wider kinship.
+- Cousin, aunt or other cross-household claims need outside records.
+
+## develop
+
+```sh
+npm test
+```
+
+The tests run on the files in this checkout without starting Next.js.
+
+## license
+
+MIT, see [LICENSE](LICENSE).

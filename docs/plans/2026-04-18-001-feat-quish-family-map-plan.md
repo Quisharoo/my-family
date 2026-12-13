@@ -66,8 +66,8 @@ The data for the page is generated at build time from existing `data/analysis/` 
 - 1.3 Attach coordinates in the build script. Lines missing a coordinate entry → logged warning, excluded from map output (but kept in a `missingCoordinates` field for the page to list as text).
 - 1.4 Wire into `package.json`: extend `data:build` to also run `build-map-data.mjs`.
 - 1.5 **Tile source discovery.** In priority order:
-  - (a) Inspect `https://map.geohive.ie/` network traffic to find the WMTS/XYZ URL for the historic 25-inch layer. If public and unauthenticated, use it. Note attribution requirements.
-  - (b) Check Tailte Éireann / OSI ArcGIS REST services at `https://geohive.maps.arcgis.com/` for a public historic layer.
+  - (a) Inspect `https://www.geohive.ie/` network traffic to find the WMTS/XYZ URL for the historic 25-inch layer. If public and unauthenticated, use it. Note attribution requirements.
+  - (b) Check Tailte Éireann / OSI ArcGIS REST services at `https://geohive.maps.arcgis.com/home/index.html` for a public historic layer.
   - (c) Fall back to National Library of Scotland's Irish OS historic tiles (NLS is known to serve historic OS maps via public XYZ with CC-BY attribution).
   - (d) Absolute fallback: stylised typographic base (cream background, thin contour lines, townland labels in Fraunces) — the option (d) from brainstorming. Still period-feeling; avoids tile-legal risk entirely.
   - Document the chosen source and attribution string in `src/components/map/tile-config.js` as a single constant. List the others as commented fallbacks.
@@ -241,10 +241,10 @@ The data for the page is generated at build time from existing `data/analysis/` 
 
 ### External references
 
-- GeoHive Map Viewer (tile source candidate): https://map.geohive.ie/
-- Tailte Éireann / OSI historic maps info: https://osi.ie/services/mapgenie/
+- GeoHive Map Viewer (tile source candidate): https://www.geohive.ie/
+- Tailte Éireann / OSI historic maps info: https://tailte.ie/
 - react-leaflet docs: https://react-leaflet.js.org/
-- Next.js + Leaflet SSR pattern: https://nextjs.org/docs/app/api-reference/components/lazy (`next/dynamic` with `ssr: false`)
+- Next.js + Leaflet SSR pattern: https://nextjs.org/docs/app/guides/lazy-loading (`next/dynamic` with `ssr: false`)
 - townlands.ie (coordinate lookup): https://www.townlands.ie/
 
 ### Related work
