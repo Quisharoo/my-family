@@ -1,8 +1,8 @@
 # my family
 
-[Explore Quish households](https://quish-census.vercel.app) on a map of Ireland across the 1901, 1911 and 1926 censuses.
+A map of Quish households in the 1901, 1911 and 1926 Irish censuses that separates linked family lines from single sightings.
 
-Select a marker to open the household roster. Lighter markers show households recorded in a single census.
+[Open the map](https://quish-census.vercel.app) and select a marker to see the household roster. Lighter markers show households recorded in a single census.
 
 ## Run locally
 
@@ -20,3 +20,7 @@ Open the local URL printed by Next.js.
 ```sh
 npm test
 ```
+
+## license
+
+MIT, see [LICENSE](LICENSE).
